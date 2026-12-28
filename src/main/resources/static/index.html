@@ -1,0 +1,1092 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VirtuTrade | Stock Market Simulator</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0b1220;color:#f1f5f9;min-height:100vh}
+button,input{font-family:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#111c2e;border-right:1px solid #263449;padding:28px 18px;flex-shrink:0}
+.logo{font-size:25px;font-weight:bold;color:#38bdf8;margin-bottom:45px}
+.logo span{color:white}
+.nav-title{color:#64748b;font-size:11px;margin:25px 10px 12px;letter-spacing:1px}
+.nav-item{display:block;width:100%;text-align:left;background:transparent;color:#a9b7ca;border:none;padding:13px 12px;margin:5px 0;border-radius:8px;cursor:pointer;font-size:14px}
+.nav-item:hover,.nav-item.active{background:#1e3049;color:#38bdf8}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+.topbar h1{font-size:25px;margin-bottom:7px}
+.subtitle{color:#8494aa;font-size:13px}
+.profile{background:#17253a;padding:12px 18px;border-radius:10px;color:#dbeafe;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:28px}
+.card{background:#142137;border:1px solid #26364e;border-radius:13px;padding:23px}
+.card-label{color:#94a3b8;font-size:13px;margin-bottom:15px}
+.card-value{font-size:25px;font-weight:bold;overflow-wrap:anywhere}
+.card-note{color:#64748b;font-size:12px;margin-top:10px}
+.panel{background:#142137;border:1px solid #26364e;border-radius:13px;padding:24px;margin-bottom:25px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.panel-heading h2{font-size:19px}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+.filter-btn{padding:9px 15px;background:#202f46;color:#aebdd0;border:1px solid #34465f;border-radius:7px;cursor:pointer}
+.filter-btn.active,.filter-btn:hover{background:#075985;color:white;border-color:#0284c7}
+.search-box{width:100%;max-width:300px;padding:11px 13px;border:1px solid #34465f;background:#0e192b;color:white;border-radius:8px;outline:none}
+.search-box:focus{border-color:#38bdf8}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+thead{background:#1a2940}
+th{color:#91a2b8;font-size:12px;text-align:left;padding:15px 13px;font-weight:600;white-space:nowrap}
+td{padding:16px 13px;border-bottom:1px solid #26364e;font-size:13px;color:#dbe5f1}
+tbody tr:hover{background:#192941}
+.stock-name{font-weight:bold;color:white}
+.stock-sector{display:block;color:#8191a8;font-size:11px;margin-top:5px}
+.positive{color:#22c55e!important}
+.negative{color:#ef4444!important}
+.buy-btn{background:#087f5b;color:white;border:none;padding:9px 19px;border-radius:7px;cursor:pointer;font-weight:bold}
+.buy-btn:hover{background:#059669}
+.loading{text-align:center;padding:30px;color:#94a3b8}
+.market-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.market-box{background:#17263c;border:1px solid #293b55;border-radius:10px;padding:20px}
+.market-box h3{font-size:15px;margin-bottom:10px}
+.market-box p{color:#91a2b8;font-size:13px;line-height:1.7}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:15px;z-index:9999}
+.buy-modal{background:#142137;width:430px;max-width:100%;padding:27px;border-radius:15px;border:1px solid #34465f;box-shadow:0 20px 70px rgba(0,0,0,.5);color:#f1f5f9}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:25px}
+.modal-header h2{font-size:21px;margin-bottom:6px}
+.modal-header p{color:#94a3b8;font-size:13px}
+.close-btn{background:transparent;border:none;color:white;font-size:28px;cursor:pointer}
+.buy-stock-info{display:flex;justify-content:space-between;align-items:center;background:#202f46;padding:17px;border-radius:10px;margin-bottom:23px;gap:10px}
+.buy-stock-info h3{font-size:16px;margin-bottom:7px}
+.buy-stock-info span{color:#94a3b8;font-size:12px}
+.buy-price{text-align:right}
+.buy-price h2{color:#38bdf8;margin-bottom:5px;font-size:20px}
+.buy-modal label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:9px}
+.buy-modal input{width:100%;padding:13px;background:#0b1729;border:1px solid #394b65;color:white;border-radius:8px;font-size:16px;outline:none;margin-bottom:20px}
+.buy-modal input:focus{border-color:#38bdf8}
+.total-box{display:flex;justify-content:space-between;align-items:center;background:#1b2b41;padding:16px;border-radius:9px;margin-bottom:22px}
+.total-box span{color:#a7b5c8;font-size:13px}
+.total-box h2{color:#22c55e;font-size:20px}
+.confirm-buy-btn,.cancel-buy-btn{width:100%;padding:13px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold}
+.confirm-buy-btn{background:#16a34a;color:white;margin-bottom:10px}
+.confirm-buy-btn:hover{background:#15803d}
+.cancel-buy-btn{background:#293b55;color:white}
+.cancel-buy-btn:hover{background:#374b67}
+.footer{color:#64748b;text-align:center;font-size:12px;padding:15px}
+.page-section{display:none}
+.page-section.active{display:block}
+.empty-note{color:#94a3b8;text-align:center;padding:28px}
+.section-description{color:#94a3b8;font-size:13px;margin-top:8px}
+.wallet-icon{width:48px;height:48px;border-radius:12px;background:#1d3c58;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:18px}
+.wallet-highlight{background:linear-gradient(120deg,#075985,#164e63);border:1px solid #0e7490;border-radius:14px;padding:28px;margin-bottom:22px}
+.wallet-highlight .card-label{color:#d0e9f5}
+.wallet-highlight .card-value{font-size:34px;color:white}
+.wallet-highlight .card-note{color:#c2dce9}
+.wallet-action{background:#202f46;border:1px solid #34465f;color:#dbeafe;padding:10px 16px;border-radius:8px;cursor:pointer}
+.wallet-action:hover{background:#075985}
+.transaction-buy{color:#22c55e;font-weight:bold}
+.transaction-sell{color:#ef4444;font-weight:bold}
+@media(max-width:900px){.sidebar{width:190px}.main{padding:20px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:15px}.logo{margin-bottom:12px}.nav-title{display:none}.nav-item{display:inline-block;width:auto;margin:2px;padding:10px}.main{padding:16px}.cards{grid-template-columns:1fr}.market-info{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.wallet-highlight .card-value{font-size:27px}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+    <div class="logo">Virtu<span>Trade</span></div>
+    <div class="nav-title">MENU</div>
+
+    <button class="nav-item active" onclick="showSection('dashboard',this)">◈ Dashboard</button>
+    <button class="nav-item" onclick="showSection('stocks',this)">↗ Stock Market</button>
+    <button class="nav-item" onclick="showSection('portfolio',this)">▣ My Portfolio</button>
+    <button class="nav-item" onclick="showSection('watchlist',this)">☆ Watchlist</button>
+
+    <div class="nav-title">ACCOUNT</div>
+    <button class="nav-item" onclick="showSection('transactions',this)">↔ Transactions</button>
+    <button class="nav-item" onclick="showSection('wallet',this)">◉ My Wallet</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="pageTitle">Dashboard Overview</h1>
+        <p class="subtitle">Welcome to VirtuTrade Stock Market Simulator</p>
+    </div>
+    <div class="profile">👤 Demo Investor</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page-section active">
+
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Total Investment</div>
+            <div class="card-value" id="dashboardInvested">₹0.00</div>
+            <div class="card-note">Money invested in stocks</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Portfolio Value</div>
+            <div class="card-value" id="dashboardPortfolioValue">₹0.00</div>
+            <div class="card-note">Current value of holdings</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Total Profit / Loss</div>
+            <div class="card-value" id="dashboardProfitLoss">₹0.00</div>
+            <div class="card-note">Overall portfolio performance</div>
+        </div>
+    </section>
+
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Available Wallet Balance</div>
+            <div class="card-value" id="walletBalance">Loading...</div>
+            <div class="card-note">Your remaining virtual cash balance</div>
+            <button class="wallet-action" style="margin-top:15px" onclick="showSection('wallet',document.querySelectorAll('.nav-item')[5])">Open Wallet →</button>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Markets Available</div>
+            <div class="card-value">02</div>
+            <div class="card-note">Indian and US stock markets</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Stocks Available</div>
+            <div class="card-value" id="stockCount">--</div>
+            <div class="card-note">Stocks loaded from database</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>⭐ Featured Stocks</h2>
+            <button class="filter-btn" onclick="showSection('stocks',document.querySelectorAll('.nav-item')[1])">View All Stocks →</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Symbol</th>
+                        <th>Market</th>
+                        <th>Current Price</th>
+                        <th>Change</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardStocksTable">
+                    <tr><td colspan="6" class="loading">Loading featured stocks...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Market Overview</h2></div>
+        <div class="market-info">
+            <div class="market-box">
+                <h3>🇮🇳 Indian Market</h3>
+                <p>Exchange: NSE<br>Currency: INR (₹)<br>Available stocks: 4</p>
+            </div>
+            <div class="market-box">
+                <h3>🇺🇸 US Market</h3>
+                <p>Exchange: NASDAQ<br>Currency: USD ($)<br>Available stocks: 4</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- STOCK MARKET -->
+<section id="stocksPage" class="page-section">
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Popular Stocks</h2>
+            <div class="filters">
+                <button class="filter-btn active" onclick="loadStocks('ALL',this)">All Stocks</button>
+                <button class="filter-btn" onclick="loadStocks('INDIA',this)">Indian</button>
+                <button class="filter-btn" onclick="loadStocks('US',this)">US</button>
+            </div>
+        </div>
+
+        <div style="margin-bottom:18px">
+            <input type="text" class="search-box" id="stockSearch" placeholder="Search company or symbol..." oninput="searchStocks()">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th><th>Symbol</th><th>Market</th>
+                        <th>Exchange</th><th>Price</th><th>Change</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="stocksTable">
+                    <tr><td colspan="7" class="loading">Loading stocks...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolioPage" class="page-section">
+
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Total Invested</div>
+            <div class="card-value" id="totalInvested">₹0.00</div>
+            <div class="card-note">Amount spent on current holdings</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Current Portfolio Value</div>
+            <div class="card-value" id="currentValue">₹0.00</div>
+            <div class="card-note">Based on available stock prices</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Total Profit / Loss</div>
+            <div class="card-value" id="totalProfitLoss">₹0.00</div>
+            <div class="card-note" id="profitLossNote">Your overall portfolio performance</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>My Holdings</h2>
+            <button class="filter-btn" onclick="fetchPortfolio()">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table style="min-width:900px">
+                <thead>
+                    <tr>
+                        <th>Company</th><th>Symbol</th><th>Quantity</th>
+                        <th>Average Buy Price</th><th>Current Price</th>
+                        <th>Invested Value (INR)</th><th>Current Value (INR)</th><th>Profit / Loss</th>
+                    </tr>
+                </thead>
+                <tbody id="portfolioTable">
+                    <tr><td colspan="8" class="loading">Open Portfolio to load holdings...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <p class="subtitle" style="margin:0 0 20px 4px">
+        Note: USD holdings are converted to INR using the simulator's fixed demo rate of ₹85 per USD.
+    </p>
+</section>
+
+<!-- WATCHLIST -->
+<section id="watchlistPage" class="page-section">
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>☆ My Watchlist</h2>
+            <button class="filter-btn" onclick="fetchWatchlist()">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th><th>Symbol</th><th>Market</th>
+                        <th>Current Price</th><th>Change</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="watchlistTable">
+                    <tr><td colspan="6" class="loading">Loading watchlist...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+<!-- TRANSACTIONS -->
+<section id="transactionsPage" class="page-section">
+
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Total Transactions</div>
+            <div class="card-value" id="transactionCount">0</div>
+            <div class="card-note">All recorded trades</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Total Buy Amount</div>
+            <div class="card-value" id="transactionBuyTotal">₹0.00</div>
+            <div class="card-note">Total purchase value</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Total Sell Amount</div>
+            <div class="card-value" id="transactionSellTotal">₹0.00</div>
+            <div class="card-note">Total selling value</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Transaction History</h2>
+                <p class="section-description">View all your stock buying and selling activities.</p>
+            </div>
+            <button class="filter-btn" onclick="fetchTransactions()">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th><th>Company</th><th>Symbol</th>
+                        <th>Type</th><th>Quantity</th><th>Price</th>
+                        <th>Total Amount</th><th>Market</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                    <tr><td colspan="8" class="loading">Loading transactions...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+<!-- MY WALLET -->
+<section id="walletPage" class="page-section">
+
+    <div class="wallet-highlight">
+        <div class="wallet-icon">◉</div>
+        <div class="card-label">Available Wallet Balance</div>
+        <div class="card-value" id="walletPageBalance">Loading...</div>
+        <div class="card-note">Your virtual cash available for stock trading</div>
+    </div>
+
+    <section class="cards">
+        <div class="card">
+            <div class="wallet-icon">💰</div>
+            <div class="card-label">Available Cash</div>
+            <div class="card-value" id="walletCash">₹0.00</div>
+            <div class="card-note">Remaining wallet balance</div>
+        </div>
+
+        <div class="card">
+            <div class="wallet-icon">📈</div>
+            <div class="card-label">Invested Amount</div>
+            <div class="card-value" id="walletInvested">₹0.00</div>
+            <div class="card-note">Current holdings purchase value</div>
+        </div>
+
+        <div class="card">
+            <div class="wallet-icon">💎</div>
+            <div class="card-label">Total Asset Value</div>
+            <div class="card-value" id="walletTotalAssets">₹0.00</div>
+            <div class="card-note">Cash balance + current portfolio value</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Recent Wallet Activity</h2>
+                <p class="section-description">Your latest stock purchase and sale records.</p>
+            </div>
+            <button class="filter-btn" onclick="fetchWalletActivity()">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Stock</th><th>Type</th>
+                        <th>Quantity</th><th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="walletActivityTable">
+                    <tr><td colspan="5" class="loading">Loading wallet activity...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Wallet Information</h2></div>
+        <div class="market-info">
+            <div class="market-box">
+                <h3>💳 Virtual Wallet</h3>
+                <p>This wallet uses virtual money for simulated stock market trading. No real money is involved.</p>
+            </div>
+            <div class="market-box">
+                <h3>💱 Currency Conversion</h3>
+                <p>Indian stocks use INR. US stocks use USD. For portfolio calculations, the simulator uses a fixed demo exchange rate of ₹85 per USD.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<div class="footer">VirtuTrade © 2026 | Virtual Stock Market Simulator</div>
+</main>
+</div>
+
+<!-- BUY MODAL -->
+<div id="buyModal" class="modal-overlay" onclick="closeModalOutside(event)">
+    <div class="buy-modal" onclick="event.stopPropagation()">
+
+        <div class="modal-header">
+            <div>
+                <h2>Buy Stock</h2>
+                <p>Place your stock purchase order</p>
+            </div>
+            <button class="close-btn" onclick="closeBuyModal()">&times;</button>
+        </div>
+
+        <div class="buy-stock-info">
+            <div>
+                <h3 id="buyCompany">Company Name</h3>
+                <span id="buySymbol">SYMBOL</span>
+            </div>
+            <div class="buy-price">
+                <h2 id="buyPrice">₹0.00</h2>
+                <span id="buyMarket">NSE</span>
+            </div>
+        </div>
+
+        <label for="buyQuantity">Enter Quantity</label>
+        <input type="number" id="buyQuantity" min="1" step="1" value="1" oninput="calculateBuyTotal()">
+
+        <div class="total-box">
+            <span>Total Amount</span>
+            <h2 id="buyTotal">₹0.00</h2>
+        </div>
+
+        <button class="confirm-buy-btn" onclick="confirmBuy()">Confirm Buy</button>
+        <button class="cancel-buy-btn" onclick="closeBuyModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+let allStocks = [];
+let filteredStocks = [];
+let selectedStock = null;
+let currentMarket = "ALL";
+
+const USD_RATE = 85;
+
+function formatINR(value) {
+    return new Intl.NumberFormat("en-IN", {
+        style:"currency",
+        currency:"INR",
+        maximumFractionDigits:2
+    }).format(Number(value)||0);
+}
+
+function formatPrice(value,currency) {
+    const symbol = currency === "INR" ? "₹" : "$";
+    return symbol + Number(value || 0).toFixed(2);
+}
+
+function showSection(section,button) {
+
+    const pages = {
+        dashboard:{id:"dashboardPage",title:"Dashboard Overview"},
+        stocks:{id:"stocksPage",title:"Stock Market"},
+        portfolio:{id:"portfolioPage",title:"My Portfolio"},
+        watchlist:{id:"watchlistPage",title:"My Watchlist"},
+        transactions:{id:"transactionsPage",title:"Transaction History"},
+        wallet:{id:"walletPage",title:"My Wallet"}
+    };
+
+    if (!pages[section]) return;
+
+    document.querySelectorAll(".page-section").forEach(page => {
+        page.classList.remove("active");
+        page.style.display = "none";
+    });
+
+    const selectedPage = document.getElementById(pages[section].id);
+    selectedPage.style.display = "block";
+    selectedPage.classList.add("active");
+
+    document.getElementById("pageTitle").textContent = pages[section].title;
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+
+    if (section === "portfolio") fetchPortfolio();
+    if (section === "watchlist") fetchWatchlist();
+    if (section === "transactions") fetchTransactions();
+
+    if (section === "wallet") {
+        fetchWallet();
+        fetchWalletSummary();
+        fetchWalletActivity();
+    }
+}
+
+// STOCKS
+async function fetchStocks() {
+    const table = document.getElementById("stocksTable");
+
+    try {
+        const response = await fetch("/api/stocks");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        allStocks = await response.json();
+        filteredStocks = [...allStocks];
+
+        document.getElementById("stockCount").textContent = allStocks.length;
+
+        displayStocks(filteredStocks);
+        displayDashboardStocks(allStocks);
+
+    } catch(error) {
+        console.error("Stock loading error:",error);
+        table.innerHTML = `<tr><td colspan="7" class="loading">Unable to load stocks. Check Spring Boot.</td></tr>`;
+    }
+}
+
+function displayStocks(stocks) {
+    const table = document.getElementById("stocksTable");
+
+    if (!stocks.length) {
+        table.innerHTML = `<tr><td colspan="7" class="loading">No stocks found.</td></tr>`;
+        return;
+    }
+
+    table.innerHTML = stocks.map(stock => {
+        const change = Number(stock.priceChange || 0);
+        const percentage = Number(stock.changePercent || 0);
+        const color = change >= 0 ? "positive" : "negative";
+        const sign = change > 0 ? "+" : "";
+
+        return `
+        <tr>
+            <td><span class="stock-name">${stock.companyName}</span><span class="stock-sector">${stock.sector || ""}</span></td>
+            <td>${stock.symbol}</td>
+            <td>${stock.market}</td>
+            <td>${stock.exchangeName || "-"}</td>
+            <td><strong>${formatPrice(stock.currentPrice,stock.currency)}</strong></td>
+            <td class="${color}">${sign}${change.toFixed(2)} (${sign}${percentage.toFixed(2)}%)</td>
+            <td>
+                <div style="display:flex;gap:6px">
+                    <button class="buy-btn" onclick="buyStock(${stock.stockId})">Buy</button>
+                    <button class="filter-btn" onclick="addToWatchlist(${stock.stockId})">☆</button>
+                </div>
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+function displayDashboardStocks(stocks) {
+    const table = document.getElementById("dashboardStocksTable");
+
+    if (!stocks.length) {
+        table.innerHTML = `<tr><td colspan="6" class="loading">No stocks available.</td></tr>`;
+        return;
+    }
+
+    table.innerHTML = stocks.slice(0,5).map(stock => {
+        const change = Number(stock.priceChange || 0);
+        const percentage = Number(stock.changePercent || 0);
+        const color = change >= 0 ? "positive" : "negative";
+        const sign = change > 0 ? "+" : "";
+
+        return `
+        <tr>
+            <td><strong class="stock-name">${stock.companyName}</strong></td>
+            <td>${stock.symbol}</td>
+            <td>${stock.market}</td>
+            <td><strong>${formatPrice(stock.currentPrice,stock.currency)}</strong></td>
+            <td class="${color}">${sign}${change.toFixed(2)} (${sign}${percentage.toFixed(2)}%)</td>
+            <td><button class="buy-btn" onclick="buyStock(${stock.stockId})">Buy</button></td>
+        </tr>`;
+    }).join("");
+}
+
+function loadStocks(market,button) {
+    currentMarket = market;
+
+    document.querySelectorAll("#stocksPage .filter-btn").forEach(btn => btn.classList.remove("active"));
+    if (button) button.classList.add("active");
+
+    document.getElementById("stockSearch").value = "";
+
+    filteredStocks = market === "ALL" ? [...allStocks] : allStocks.filter(stock => stock.market === market);
+    displayStocks(filteredStocks);
+}
+
+function searchStocks() {
+    const search = document.getElementById("stockSearch").value.toLowerCase();
+
+    const marketStocks = currentMarket === "ALL"
+        ? allStocks
+        : allStocks.filter(stock => stock.market === currentMarket);
+
+    filteredStocks = marketStocks.filter(stock =>
+        stock.symbol.toLowerCase().includes(search) ||
+        stock.companyName.toLowerCase().includes(search)
+    );
+
+    displayStocks(filteredStocks);
+}
+
+// BUY
+function buyStock(stockId) {
+    selectedStock = allStocks.find(stock => Number(stock.stockId) === Number(stockId));
+
+    if (!selectedStock) {
+        alert("Stock not found!");
+        return;
+    }
+
+    if (selectedStock.currentPrice == null) {
+        alert("Price is not available for this stock.");
+        return;
+    }
+
+    document.getElementById("buyCompany").textContent = selectedStock.companyName;
+    document.getElementById("buySymbol").textContent = selectedStock.symbol;
+    document.getElementById("buyMarket").textContent = selectedStock.exchangeName;
+    document.getElementById("buyPrice").textContent = formatPrice(selectedStock.currentPrice,selectedStock.currency);
+    document.getElementById("buyQuantity").value = 1;
+
+    calculateBuyTotal();
+    document.getElementById("buyModal").style.display = "flex";
+}
+
+function calculateBuyTotal() {
+    if (!selectedStock) return;
+
+    const quantity = Number(document.getElementById("buyQuantity").value);
+    const total = quantity > 0 ? quantity * Number(selectedStock.currentPrice) : 0;
+
+    document.getElementById("buyTotal").textContent = formatPrice(total,selectedStock.currency);
+}
+
+function closeBuyModal() {
+    document.getElementById("buyModal").style.display = "none";
+    selectedStock = null;
+}
+
+function closeModalOutside(event) {
+    if (event.target.id === "buyModal") closeBuyModal();
+}
+
+async function confirmBuy() {
+    if (!selectedStock) {
+        alert("Please select a stock first.");
+        return;
+    }
+
+    const quantity = Number(document.getElementById("buyQuantity").value);
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        alert("Please enter a valid quantity.");
+        return;
+    }
+
+    const button = document.querySelector(".confirm-buy-btn");
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    try {
+        const response = await fetch("/api/trades/buy", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({stockId:selectedStock.stockId,quantity:quantity})
+        });
+
+        const responseText = await response.text();
+        let result = {};
+
+        if (responseText) {
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                throw new Error("Server returned an invalid response.");
+            }
+        }
+
+        if (!response.ok) {
+            throw new Error(result.detail || result.message || result.error || "Purchase failed. HTTP " + response.status);
+        }
+
+        if (!responseText) throw new Error("Server returned an empty response.");
+
+        alert(
+            "Purchase Successful!\n\n" +
+            "Stock: " + result.symbol + "\n" +
+            "Quantity: " + result.quantity + "\n" +
+            "Total Deducted: ₹" + Number(result.totalAmountInr).toFixed(2) + "\n" +
+            "Remaining Wallet: ₹" + Number(result.remainingBalance).toFixed(2)
+        );
+
+        closeBuyModal();
+
+        await fetchWallet();
+        await fetchDashboardPortfolio();
+
+        if (document.getElementById("portfolioPage").classList.contains("active")) {
+            await fetchPortfolio();
+        }
+
+        if (document.getElementById("walletPage").classList.contains("active")) {
+            await fetchWalletSummary();
+            await fetchWalletActivity();
+        }
+
+        if (document.getElementById("transactionsPage").classList.contains("active")) {
+            await fetchTransactions();
+        }
+
+    } catch(error) {
+        console.error("BUY ERROR:",error);
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Confirm Buy";
+    }
+}
+
+// WALLET
+async function fetchWallet() {
+    try {
+        const response = await fetch("/api/wallet");
+        if (!response.ok) throw new Error("Unable to fetch wallet balance");
+
+        const result = await response.json();
+        const balance = formatINR(result.balance);
+
+        document.getElementById("walletBalance").textContent = balance;
+        document.getElementById("walletPageBalance").textContent = balance;
+        document.getElementById("walletCash").textContent = balance;
+
+    } catch(error) {
+        console.error("Wallet loading error:",error);
+        document.getElementById("walletBalance").textContent = "Unavailable";
+        document.getElementById("walletPageBalance").textContent = "Unavailable";
+        document.getElementById("walletCash").textContent = "Unavailable";
+    }
+}
+
+async function fetchWalletSummary() {
+    try {
+        const response = await fetch("/api/portfolio");
+        if (!response.ok) throw new Error("Unable to load portfolio");
+
+        const holdings = await response.json();
+
+        let invested = 0;
+        let current = 0;
+
+        holdings.forEach(item => {
+            const quantity = Number(item.quantity || 0);
+            const rate = item.currency === "USD" ? USD_RATE : 1;
+
+            invested += quantity * Number(item.averageBuyPrice || 0) * rate;
+            current += quantity * Number(item.currentPrice || 0) * rate;
+        });
+
+        const walletResponse = await fetch("/api/wallet");
+        if (!walletResponse.ok) throw new Error("Unable to load wallet");
+
+        const wallet = await walletResponse.json();
+        const cash = Number(wallet.balance || 0);
+
+        document.getElementById("walletInvested").textContent = formatINR(invested);
+        document.getElementById("walletTotalAssets").textContent = formatINR(cash + current);
+
+    } catch(error) {
+        console.error("Wallet summary error:",error);
+        document.getElementById("walletInvested").textContent = "Unavailable";
+        document.getElementById("walletTotalAssets").textContent = "Unavailable";
+    }
+}
+
+async function fetchWalletActivity() {
+    const table = document.getElementById("walletActivityTable");
+
+    table.innerHTML = `<tr><td colspan="5" class="loading">Loading wallet activity...</td></tr>`;
+
+    try {
+        const response = await fetch("/api/transactions");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const transactions = await response.json();
+
+        if (!transactions.length) {
+            table.innerHTML = `<tr><td colspan="5" class="empty-note">No wallet activity yet.</td></tr>`;
+            return;
+        }
+
+        table.innerHTML = transactions.slice(0,5).map(item => {
+            const type = (item.transactionType || "").toUpperCase();
+            const typeClass = type === "BUY" ? "transaction-buy" : "transaction-sell";
+
+            return `
+            <tr>
+                <td>${new Date(item.transactionTime).toLocaleString("en-IN")}</td>
+                <td><strong>${item.symbol}</strong></td>
+                <td class="${typeClass}">${type}</td>
+                <td>${item.quantity}</td>
+                <td>${formatINR(item.totalAmountInr)}</td>
+            </tr>`;
+        }).join("");
+
+    } catch(error) {
+        console.error("Wallet activity error:",error);
+        table.innerHTML = `<tr><td colspan="5" class="loading">Unable to load wallet activity.</td></tr>`;
+    }
+}
+
+// PORTFOLIO
+async function fetchPortfolio() {
+    const table = document.getElementById("portfolioTable");
+    table.innerHTML = `<tr><td colspan="8" class="loading">Loading portfolio...</td></tr>`;
+
+    try {
+        const response = await fetch("/api/portfolio");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const holdings = await response.json();
+
+        if (!holdings.length) {
+            table.innerHTML = `<tr><td colspan="8" class="empty-note">You have no stocks yet. Visit Stock Market to buy your first stock.</td></tr>`;
+
+            document.getElementById("totalInvested").textContent = formatINR(0);
+            document.getElementById("currentValue").textContent = formatINR(0);
+            document.getElementById("totalProfitLoss").textContent = formatINR(0);
+            document.getElementById("profitLossNote").textContent = "No active holdings";
+            return;
+        }
+
+        let totalInvested = 0;
+        let totalCurrent = 0;
+
+        table.innerHTML = holdings.map(item => {
+            const quantity = Number(item.quantity || 0);
+            const avg = Number(item.averageBuyPrice || 0);
+            const current = Number(item.currentPrice || 0);
+            const rate = item.currency === "USD" ? USD_RATE : 1;
+
+            const investedINR = quantity * avg * rate;
+            const currentINR = quantity * current * rate;
+            const pnl = currentINR - investedINR;
+
+            totalInvested += investedINR;
+            totalCurrent += currentINR;
+
+            return `
+            <tr>
+                <td><span class="stock-name">${item.companyName || item.symbol}</span><span class="stock-sector">${item.market || ""}</span></td>
+                <td>${item.symbol}</td>
+                <td>${quantity}</td>
+                <td>${formatPrice(avg,item.currency)}</td>
+                <td>${item.currentPrice == null ? "N/A" : formatPrice(current,item.currency)}</td>
+                <td>${formatINR(investedINR)}</td>
+                <td>${formatINR(currentINR)}</td>
+                <td class="${pnl >= 0 ? "positive" : "negative"}">${pnl >= 0 ? "+" : ""}${formatINR(pnl)}</td>
+            </tr>`;
+        }).join("");
+
+        const totalPnl = totalCurrent - totalInvested;
+
+        document.getElementById("totalInvested").textContent = formatINR(totalInvested);
+        document.getElementById("currentValue").textContent = formatINR(totalCurrent);
+
+        const pnlElement = document.getElementById("totalProfitLoss");
+        pnlElement.textContent = (totalPnl >= 0 ? "+" : "") + formatINR(totalPnl);
+        pnlElement.className = "card-value " + (totalPnl >= 0 ? "positive" : "negative");
+
+        document.getElementById("profitLossNote").textContent =
+            ((totalPnl / totalInvested) * 100).toFixed(2) + "% overall return";
+
+    } catch(error) {
+        console.error("Portfolio loading error:",error);
+        table.innerHTML = `<tr><td colspan="8" class="loading">Unable to load portfolio.</td></tr>`;
+    }
+}
+
+async function fetchDashboardPortfolio() {
+    try {
+        const response = await fetch("/api/portfolio");
+        if (!response.ok) throw new Error("Portfolio loading failed");
+
+        const holdings = await response.json();
+
+        let invested = 0;
+        let current = 0;
+
+        holdings.forEach(item => {
+            const quantity = Number(item.quantity || 0);
+            const avg = Number(item.averageBuyPrice || 0);
+            const price = Number(item.currentPrice || 0);
+            const rate = item.currency === "USD" ? USD_RATE : 1;
+
+            invested += quantity * avg * rate;
+            current += quantity * price * rate;
+        });
+
+        const profitLoss = current - invested;
+
+        document.getElementById("dashboardInvested").textContent = formatINR(invested);
+        document.getElementById("dashboardPortfolioValue").textContent = formatINR(current);
+
+        const pnlElement = document.getElementById("dashboardProfitLoss");
+        pnlElement.textContent = (profitLoss >= 0 ? "+" : "") + formatINR(profitLoss);
+        pnlElement.className = "card-value " + (profitLoss >= 0 ? "positive" : "negative");
+
+    } catch(error) {
+        console.error("Dashboard portfolio error:",error);
+    }
+}
+
+// WATCHLIST
+async function addToWatchlist(stockId) {
+    try {
+        const response = await fetch("/api/watchlist/add", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({stockId:stockId})
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Unable to add stock");
+
+        alert(result.message);
+
+        if (document.getElementById("watchlistPage").classList.contains("active")) {
+            fetchWatchlist();
+        }
+    } catch(error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+async function fetchWatchlist() {
+    const table = document.getElementById("watchlistTable");
+    table.innerHTML = `<tr><td colspan="6" class="loading">Loading watchlist...</td></tr>`;
+
+    try {
+        const response = await fetch("/api/watchlist");
+        if (!response.ok) throw new Error("Unable to load watchlist");
+
+        const stocks = await response.json();
+
+        if (!stocks.length) {
+            table.innerHTML = `<tr><td colspan="6" class="empty-note">Your watchlist is empty. Add your favourite stocks from Stock Market.</td></tr>`;
+            return;
+        }
+
+        table.innerHTML = stocks.map(stock => {
+            const change = Number(stock.priceChange || 0);
+            const percentage = Number(stock.changePercent || 0);
+            const color = change >= 0 ? "positive" : "negative";
+            const sign = change > 0 ? "+" : "";
+
+            return `
+            <tr>
+                <td><strong class="stock-name">${stock.companyName}</strong></td>
+                <td>${stock.symbol}</td>
+                <td>${stock.market}</td>
+                <td><strong>${formatPrice(stock.currentPrice,stock.currency)}</strong></td>
+                <td class="${color}">${sign}${change.toFixed(2)} (${sign}${percentage.toFixed(2)}%)</td>
+                <td>
+                    <button class="buy-btn" onclick="buyStock(${stock.stockId})">Buy</button>
+                    <button class="filter-btn" onclick="removeFromWatchlist(${stock.stockId})">Remove</button>
+                </td>
+            </tr>`;
+        }).join("");
+
+    } catch(error) {
+        console.error("Watchlist error:",error);
+        table.innerHTML = `<tr><td colspan="6" class="loading">Unable to load watchlist.</td></tr>`;
+    }
+}
+
+async function removeFromWatchlist(stockId) {
+    if (!confirm("Are you sure you want to remove this stock?")) return;
+
+    try {
+        const response = await fetch("/api/watchlist/" + stockId,{method:"DELETE"});
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.message || "Unable to remove stock");
+
+        alert(result.message);
+        fetchWatchlist();
+
+    } catch(error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+// TRANSACTIONS
+async function fetchTransactions() {
+    const table = document.getElementById("transactionsTable");
+
+    table.innerHTML = `<tr><td colspan="8" class="loading">Loading transactions...</td></tr>`;
+
+    try {
+        const response = await fetch("/api/transactions");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const transactions = await response.json();
+
+        let buyTotal = 0;
+        let sellTotal = 0;
+
+        transactions.forEach(item => {
+            const type = (item.transactionType || "").toUpperCase();
+            if (type === "BUY") buyTotal += Number(item.totalAmountInr || 0);
+            if (type === "SELL") sellTotal += Number(item.totalAmountInr || 0);
+        });
+
+        document.getElementById("transactionCount").textContent = transactions.length;
+        document.getElementById("transactionBuyTotal").textContent = formatINR(buyTotal);
+        document.getElementById("transactionSellTotal").textContent = formatINR(sellTotal);
+
+        if (!transactions.length) {
+            table.innerHTML = `<tr><td colspan="8" class="empty-note">No transactions found. Start buying stocks!</td></tr>`;
+            return;
+        }
+
+        table.innerHTML = transactions.map(item => {
+            const type = (item.transactionType || "").toUpperCase();
+            const typeClass = type === "BUY" ? "transaction-buy" : "transaction-sell";
+
+            return `
+            <tr>
+                <td>${new Date(item.transactionTime).toLocaleString("en-IN")}</td>
+                <td>${item.companyName}</td>
+                <td><strong>${item.symbol}</strong></td>
+                <td class="${typeClass}">${type}</td>
+                <td>${item.quantity}</td>
+                <td>${formatPrice(item.price,item.currency)}</td>
+                <td>${formatINR(item.totalAmountInr)}</td>
+                <td>${item.market}</td>
+            </tr>`;
+        }).join("");
+
+    } catch(error) {
+        console.error("Transaction loading error:",error);
+        table.innerHTML = `<tr><td colspan="8" class="loading">Unable to load transactions.</td></tr>`;
+    }
+}
+
+// INITIAL LOAD
+fetchStocks();
+fetchWallet();
+fetchDashboardPortfolio();
+</script>
+
+</body>
+</html>
